@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12141a">
+<title>நம் போட்டோ ஆல்பம்</title>
+<style>
+:root{
+  --bg:#12141a; --card:#1b1f28; --card2:#242935; --line:#2f3542;
+  --txt:#f2f3f5; --dim:#9aa3b2; --acc:#f2a65a; --acc-d:#d98b3c;
+  --ok:#5ac47f; --bad:#ef6b6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:"Noto Sans Tamil","Nirmala UI","Latha",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;line-height:1.45;overscroll-behavior-y:contain}
+body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.hide{display:none!important}
+button{font-family:inherit;font-size:1rem;border:0;background:none;color:inherit;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;
+  min-height:56px;padding:.9rem 1rem;border-radius:16px;font-weight:700;font-size:1.06rem;
+  background:var(--acc);color:#1a1206;transition:transform .08s ease,filter .08s ease,background .15s}
+.btn:active{transform:scale(.96);filter:brightness(1.15)}
+.btn.ghost{background:var(--card2);color:var(--txt)}
+.btn.ghost:active{background:var(--line)}
+.btn[disabled]{opacity:.5;transform:none}
+input,textarea{font-family:inherit;font-size:1rem;color:var(--txt);background:var(--card2);
+  border:1px solid var(--line);border-radius:14px;padding:.85rem .9rem;width:100%}
+input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+/* ---------- lock / setup ---------- */
+.gate{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:24px 18px;gap:14px}
+.gate h1{font-size:1.5rem;margin:0 0 2px;letter-spacing:.2px}
+.gate p.sub{color:var(--dim);margin:0 0 10px;font-size:.95rem}
+.pin{font-size:1.5rem;letter-spacing:.35em;text-align:center;padding:1rem;border-radius:16px}
+.note{color:var(--dim);font-size:.86rem;text-align:center;margin-top:6px}
+.err{color:var(--bad);font-size:.92rem;min-height:1.3em;text-align:center}
+/* ---------- top bar ---------- */
+header.top{position:sticky;top:0;z-index:20;background:rgba(18,20,26,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:58px}
+.top h1{font-size:1.06rem;margin:0;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  background:var(--card2);font-size:1.1rem;transition:transform .08s}
+.icon-btn:active{transform:scale(.9);background:var(--line)}
+/* ---------- gallery ---------- */
+main{padding:14px 0 110px}
+.day{margin:0 0 22px}
+.dayhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 2px 8px}
+.dayhead b{font-size:1.02rem}
+.dayhead span{color:var(--dim);font-size:.85rem}
+.pill{display:inline-block;padding:.18rem .6rem;border-radius:999px;background:#2a2115;color:var(--acc);
+  font-size:.8rem;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid .ph{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--card2)}
+.grid .ph:active{transform:scale(.95);transition:transform .08s}
+.grid .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.grid .ph .nm{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:.68rem;
+  background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;color:var(--dim);padding:56px 18px}
+.empty .big{font-size:2.6rem;margin-bottom:10px}
+.skel{background:linear-gradient(100deg,#20242e 30%,#2a2f3b 50%,#20242e 70%);
+  background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+/* ---------- floating add ---------- */
+.fab{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;
+  max-width:532px;margin:0 auto;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+/* ---------- upload sheet ---------- */
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .22s ease}
+.sheet.open{transform:translateY(0)}
+.sheet .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.sheet .bar b{flex:1;font-size:1.02rem}
+.sheet .body{flex:1;overflow-y:auto;padding:14px}
+.sheet .foot{padding:12px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.lbl{display:block;font-size:.86rem;color:var(--dim);margin:14px 2px 7px;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:.62rem .95rem;border-radius:999px;background:var(--card2);border:1px solid var(--line);
+  font-size:.95rem;transition:transform .08s,background .12s}
+.chip:active{transform:scale(.94)}
+.chip.on{background:var(--acc);color:#1a1206;border-color:var(--acc);font-weight:700}
+.row{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;background:var(--card);margin-bottom:9px}
+.row img{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:0 0 auto;background:var(--card2)}
+.row .meta{flex:1;min-width:0}
+.row input{padding:.6rem .7rem;font-size:.95rem}
+.row .st{font-size:.78rem;color:var(--dim);margin-top:3px}
+.row .st.ok{color:var(--ok)} .row .st.bad{color:var(--bad)}
+.prog{height:6px;border-radius:99px;background:var(--card2);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+/* ---------- viewer ---------- */
+.viewer{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column}
+.viewer .vbar{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));
+  background:linear-gradient(rgba(0,0,0,.75),transparent);position:absolute;top:0;left:0;right:0;z-index:3}
+.viewer .vbar .t{flex:1;min-width:0}
+.viewer .vbar .t b{display:block;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewer .vbar .t span{font-size:.8rem;color:#c9cfda}
+.track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:8px}
+.slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
+.vfoot{position:absolute;bottom:0;left:0;right:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,rgba(0,0,0,.8));display:flex;gap:10px;z-index:3}
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:96px;z-index:90;
+  background:#0b0d12;border:1px solid var(--line);color:var(--txt);padding:.7rem 1rem;border-radius:12px;
+  font-size:.92rem;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:88vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<!-- ========== passcode gate ========== -->
+<section id="gate" class="gate hide">
+  <div class="wrap">
+    <h1>நம் போட்டோ ஆல்பம்</h1>
+    <p class="sub">குடும்பப் போட்டோக்கள், பாதுகாப்பாக</p>
+    <input id="gatePass" class="pin" type="password" inputmode="text" autocomplete="current-password"
+           placeholder="கடவுச்சொல்" maxlength="32">
+    <div class="err" id="gateErr"></div>
+    <button class="btn" id="gateBtn">திற</button>
+    <p class="note">இது குடும்பத்துக்கான தனிப்பட்ட ஆல்பம்</p>
+  </div>
+</section>
+
+<!-- ========== first time setup ========== -->
+<section id="setup" class="gate hide">
+  <div class="wrap">
+    <h1>கடவுச்சொல்லை அமைக்கவும்</h1>
+    <p class="sub">இந்த ஆல்பத்தைத் திறக்க ஒரு கடவுச்சொல். வீட்டில் உள்ள எல்லோருக்கும் இதுவே.</p>
+    <input id="setPass1" class="pin" type="password" inputmode="text" placeholder="புதிய கடவுச்சொல்" maxlength="32">
+    <input id="setPass2" class="pin" type="password" inputmode="text" placeholder="மீண்டும் அதே கடவுச்சொல்" maxlength="32">
+    <div class="err" id="setErr"></div>
+    <button class="btn" id="setBtn">சேமி</button>
+    <p class="note">குறைந்தது 4 எழுத்துகள். இதை நீங்கள் மட்டுமே அமைக்கிறீர்கள், இது எங்கும் அனுப்பப்படுவதில்லை.</p>
+  </div>
+</section>
+
+<!-- ========== gallery ========== -->
+<div id="app" class="hide">
+  <header class="top">
+    <div class="wrap">
+      <h1 id="appTitle">நம் போட்டோ ஆல்பம்</h1>
+      <button class="icon-btn" id="lockBtn" title="பூட்டு">🔒</button>
+    </div>
+  </header>
+  <main><div class="wrap" id="gallery"></div></main>
+  <button class="btn fab" id="addBtn">＋ போட்டோ சேர்</button>
+</div>
+
+<!-- ========== upload sheet ========== -->
+<section id="upSheet" class="sheet">
+  <div class="bar">
+    <b>போட்டோ சேர்</b>
+    <button class="icon-btn" id="upClose">✕</button>
+  </div>
+  <div class="body">
+    <label class="lbl">எந்த நிகழ்வு?</label>
+    <div class="chips" id="occChips"></div>
+    <input id="occOther" class="hide" style="margin-top:8px" type="text" maxlength="40" placeholder="நிகழ்வின் பெயர்">
+
+    <label class="lbl">தேதி</label>
+    <input id="upDate" type="date">
+
+    <label class="lbl">போட்டோக்கள்</label>
+    <input id="fileInput" class="hide" type="file" accept="image/*" multiple>
+    <button class="btn ghost" id="pickBtn">📷 போட்டோ தேர்ந்தெடு</button>
+    <div id="rows" style="margin-top:12px"></div>
+  </div>
+  <div class="foot">
+    <button class="btn" id="upBtn" disabled>பதிவேற்று</button>
+    <div class="prog hide" id="prog"><i></i></div>
+    <div class="err" id="upErr" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ========== viewer ========== -->
+<section id="viewer" class="viewer hide">
+  <div class="vbar">
+    <div class="t"><b id="vName"></b><span id="vDate"></span></div>
+    <button class="icon-btn" id="vShare">↗</button>
+    <button class="icon-btn" id="vClose">✕</button>
+  </div>
+  <div class="track" id="track"></div>
+  <div class="vfoot">
+    <button class="btn ghost" id="vPrev">‹ முந்தையது</button>
+    <button class="btn ghost" id="vNext">அடுத்தது ›</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= config ================= */
+var API = 'https://script.google.com/macros/s/AKfycbwKh6kW78bk6sEPnUKYibT25ZCZwI6fB66cYB7JxvuYua7WfmS_m8oD0qA6a-XEDIjVNw/exec';
+var PASS_KEY = 'fpa_pass';
+
+/* ================= helpers ================= */
+function $(id) { return document.getElementById(id); }
+function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 12); } catch (e) {} }
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2400);
+}
+function api(action, extra) {
+  var body = { action: action, pass: S.pass || '' };
+  if (extra) for (var k in extra) body[k] = extra[k];
+  return fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body),
+    redirect: 'follow'
+  }).then(function (r) { return r.json(); });
+}
+var MONTHS = ['ஜனவரி','பிப்ரவரி','மார்ச்','ஏப்ரல்','மே','ஜூன்','ஜூலை','ஆகஸ்ட்','செப்டம்பர்','அக்டோபர்','நவம்பர்','டிசம்பர்'];
+function tamilDate(iso) {
+  var p = String(iso || '').split('-');
+  if (p.length < 3) return iso || '';
+  return Number(p[2]) + ' ' + MONTHS[Number(p[1]) - 1] + ' ' + p[0];
+}
+function todayISO() {
+  var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+}
+
+/* ================= state ================= */
+var S = {
+  pass: localStorage.getItem(PASS_KEY) || '',
+  photos: [],
+  thumb: {},        // id -> dataURL
+  full: {},         // id -> dataURL
+  viewIdx: -1
+};
+
+/* ================= gate ================= */
+function showScreen(name) {
+  ['gate', 'setup', 'app'].forEach(function (n) { $(n).classList.toggle('hide', n !== name); });
+}
+
+function boot() {
+  api('state').then(function (r) {
+    if (!r.ok) { showScreen('gate'); $('gateErr').textContent = 'இணைப்பில் சிக்கல். மீண்டும் முயலவும்.'; return; }
+    if (r.setup) { showScreen('setup'); $('setPass1').focus(); return; }
+    if (!S.pass) { showScreen('gate'); return; }
+    api('unlock').then(function (u) {
+      if (u.ok) { enterApp(); }
+      else { S.pass = ''; localStorage.removeItem(PASS_KEY); showScreen('gate'); }
+    });
+  }).catch(function () {
+    showScreen('gate');
+    $('gateErr').textContent = 'இணைப்பு இல்லை. இணையத்தைச் சரிபார்க்கவும்.';
+  });
+}
+
+function doSetup() {
+  var a = $('setPass1').value.trim(), b = $('setPass2').value.trim();
+  var err = $('setErr');
+  err.textContent = '';
+  if (a.length < 4) { err.textContent = 'குறைந்தது 4 எழுத்துகள் வேண்டும்'; return; }
+  if (a !== b) { err.textContent = 'இரண்டும் ஒன்றாக இல்லை'; return; }
+  var btn = $('setBtn'); btn.disabled = true; btn.textContent = 'சேமிக்கிறது…'; buzz(15);
+  api('setup', { pass: a }).then(function (r) {
+    btn.disabled = false; btn.textContent = 'சேமி';
+    if (!r.ok) { err.textContent = 'சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.'; return; }
+    S.pass = a; localStorage.setItem(PASS_KEY, a);
+    toast('கடவுச்சொல் சேமிக்கப்பட்டது');
+    enterApp();
+  }).catch(function () {
+    btn.disabled = false; btn.textContent = 'சேமி';
+    err.textContent = 'இணைப்பில் சிக்கல். மீண்டும் முயலவும்.';
+  });
+}
+
+function doUnlock() {
+  var p = $('gatePass').value.trim();
+  var err = $('gateErr');
+  if (!p) { err.textContent = 'கடவுச்சொல்லை உள்ளிடவும்'; return; }
+  var btn = $('gateBtn'); btn.disabled = true; btn.textContent = 'திறக்கிறது…'; buzz(15);
+  api('unlock', { pass: p }).then(function (r) {
+    btn.disabled = false; btn.textContent = 'திற';
+    if (r.ok) {
+      S.pass = p; localStorage.setItem(PASS_KEY, p);
+      $('gatePass').value = ''; err.textContent = '';
+      enterApp();
+    } else if (r.error === 'LOCKED') {
+      err.textContent = 'பல தவறான முயற்சிகள். 15 நிமிடம் கழித்து முயலவும்.';
+    } else {
+      err.textContent = 'கடவுச்சொல் சரியில்லை';
+      buzz([30, 60, 30]);
+    }
+  }).catch(function () {
+    btn.disabled = false; btn.textContent = 'திற';
+    err.textContent = 'இணைப்பில் சிக்கல். மீண்டும் முயலவும்.';
+  });
+}
+
+function enterApp() {
+  showScreen('app');
+  loadGallery();
+}
+
+function lockApp() {
+  S.pass = ''; localStorage.removeItem(PASS_KEY);
+  S.photos = []; S.thumb = {}; S.full = {};
+  $('gallery').innerHTML = '';
+  showScreen('gate');
+  buzz(15);
+}
+
+/* ================= gallery ================= */
+function loadGallery() {
+  var g = $('gallery');
+  if (!g.dataset.loaded) {
+    g.innerHTML = '<div class="grid">' +
+      '<div class="ph skel"></div><div class="ph skel"></div><div class="ph skel"></div>' +
+      '<div class="ph skel"></div><div class="ph skel"></div><div class="ph skel"></div></div>';
+  }
+  api('list').then(function (r) {
+    if (!r.ok) {
+      if (r.error === 'WRONG_PASS') { lockApp(); return; }
+      g.innerHTML = '<div class="empty"><div class="big">⚠️</div>ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.</div>';
+      return;
+    }
+    S.photos = r.photos || [];
+    g.dataset.loaded = '1';
+    renderGallery();
+    loadThumbs();
+  }).catch(function () {
+    g.innerHTML = '<div class="empty"><div class="big">📶</div>இணைப்பு இல்லை. மீண்டும் முயலவும்.</div>';
+  });
+}
+
+function renderGallery() {
+  var g = $('gallery');
+  if (!S.photos.length) {
+    g.innerHTML = '<div class="empty"><div class="big">🖼️</div>இன்னும் போட்டோ இல்லை.<br>முதல் போட்டோவைச் சேர்க்கவும்.</div>';
+    return;
+  }
+  var order = [], byDay = {};
+  S.photos.forEach(function (p) {
+    if (!byDay[p.d]) { byDay[p.d] = []; order.push(p.d); }
+    byDay[p.d].push(p);
+  });
+  var html = '';
+  order.forEach(function (day) {
+    var list = byDay[day];
+    var occ = '';
+    for (var i = 0; i < list.length; i++) if (list[i].o) { occ = list[i].o; break; }
+    html += '<section class="day"><div class="dayhead"><b>' + esc(tamilDate(day)) + '</b>' +
+            (occ ? '<span class="pill">' + esc(occ) + '</span>' : '') +
+            '<span>' + list.length + ' போட்டோ</span></div><div class="grid">';
+    list.forEach(function (p) {
+      var src = S.thumb[p.id] || '';
+      html += '<button class="ph" data-id="' + esc(p.id) + '">' +
+              (src ? '<img src="' + src + '" alt="">' : '<div class="skel" style="width:100%;height:100%"></div>') +
+              '<span class="nm">' + esc(p.n) + '</span></button>';
+    });
+    html += '</div></section>';
+  });
+  g.innerHTML = html;
+  Array.prototype.forEach.call(g.querySelectorAll('.ph'), function (el) {
+    el.addEventListener('click', function () { openViewer(el.getAttribute('data-id')); });
+  });
+}
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+function loadThumbs() {
+  var missing = S.photos.filter(function (p) { return !S.thumb[p.id]; }).map(function (p) { return p.id; });
+  if (!missing.length) return;
+  var batches = [];
+  for (var i = 0; i < missing.length; i += 6) batches.push(missing.slice(i, i + 6));
+  batches.forEach(function (ids) {
+    api('thumbs', { ids: ids }).then(function (r) {
+      if (!r.ok || !r.thumbs) return;
+      r.thumbs.forEach(function (t) {
+        if (!t.d) return;
+        S.thumb[t.id] = t.d;
+        var el = document.querySelector('.ph[data-id="' + t.id + '"]');
+        if (el && !el.querySelector('img')) {
+          var img = document.createElement('img');
+          img.src = t.d; img.alt = '';
+          el.insertBefore(img, el.firstChild);
+        }
+      });
+    }).catch(function () {});
+  });
+}
+
+/* ================= upload ================= */
+var OCCASIONS = ['பிறந்தநாள்', 'பயணம்', 'விழா', 'குடும்பம்', 'வேறு'];
+var U = { occ: 'பிறந்தநாள்', rows: [] };
+
+function buildChips() {
+  var box = $('occChips');
+  box.innerHTML = '';
+  OCCASIONS.forEach(function (o) {
+    var b = document.createElement('button');
+    b.className = 'chip' + (o === U.occ ? ' on' : '');
+    b.textContent = o;
+    b.addEventListener('click', function () {
+      U.occ = o;
+      buzz(12);
+      Array.prototype.forEach.call(box.children, function (c) { c.classList.toggle('on', c === b); });
+      $('occOther').classList.toggle('hide', o !== 'வேறு');
+    });
+    box.appendChild(b);
+  });
+}
+
+function currentOccasion() {
+  if (U.occ === 'வேறு') return ($('occOther').value || '').trim() || 'வேறு';
+  return U.occ;
+}
+
+function openUpload() {
+  $('upSheet').classList.add('open');
+  if (!$('upDate').value) $('upDate').value = todayISO();
+  buildChips();
+  $('upErr').textContent = '';
+  setTimeout(function () { $('upSheet').scrollTop = 0; }, 50);
+}
+function closeUpload() {
+  $('upSheet').classList.remove('open');
+}
+
+function pickPhotos() {
+  buzz(12);
+  $('fileInput').value = '';
+  $('fileInput').click();
+}
+
+function onFiles(ev) {
+  var files = Array.prototype.slice.call(ev.target.files || []);
+  if (!files.length) return;
+  files.forEach(function (f) { addRow(f); });
+  updateUpBtn();
+}
+
+function addRow(file) {
+  var row = { file: file, name: '', thumb: '', full: '', mime: 'image/jpeg', state: 'படிக்கிறது…' };
+  U.rows.push(row);
+  var el = document.createElement('div');
+  el.className = 'row';
+  el.innerHTML = '<div style="width:56px;height:56px;border-radius:10px;background:#242935;flex:0 0 auto"></div>' +
+    '<div class="meta"><input type="text" maxlength="90" placeholder="போட்டோவின் பெயர்"><div class="st"></div></div>';
+  $('rows').appendChild(el);
+  row.el = el;
+  var st = el.querySelector('.st');
+  st.textContent = row.state;
+  var input = el.querySelector('input');
+  input.addEventListener('input', function () { row.name = input.value; });
+  prepareImage(file).then(function (out) {
+    row.thumb = out.thumb; row.full = out.full; row.mime = out.mime;
+    row.state = out.size ? Math.round(out.size / 1024) + ' KB' : '';
+    var ph = el.firstChild;
+    ph.style.background = 'url(' + out.thumbUrl + ') center/cover';
+    st.textContent = row.state; st.className = 'st ok';
+    if (!row.name) {
+      var n = currentOccasion() + ' ' + (U.rows.indexOf(row) + 1);
+      row.name = n; input.value = n;
+    }
+    updateUpBtn();
+  }).catch(function () {
+    row.state = 'இந்த போட்டோவை படிக்க முடியவில்லை (HEIC?)';
+    st.textContent = row.state; st.className = 'st bad';
+  });
+}
+
+function prepareImage(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var full = shrink(img, 1600, 0.82);
+        var thumb = shrink(img, 520, 0.72);
+        URL.revokeObjectURL(url);
+        resolve({ full: full, thumb: thumb, thumbUrl: 'data:image/jpeg;base64,' + thumb, mime: 'image/jpeg', size: full.length * 0.75 });
+      } catch (e) { reject(e); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+    img.src = url;
+  });
+}
+
+function shrink(img, maxSide, quality) {
+  var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  var scale = Math.min(1, maxSide / Math.max(w, h));
+  var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+  var c = document.createElement('canvas');
+  c.width = cw; c.height = ch;
+  var ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0, cw, ch);
+  return c.toDataURL('image/jpeg', quality).split(',')[1];
+}
+
+function updateUpBtn() {
+  var ready = U.rows.filter(function (r) { return r.full; });
+  var b = $('upBtn');
+  b.disabled = !ready.length || b.dataset.busy === '1';
+  b.textContent = ready.length ? 'பதிவேற்று (' + ready.length + ')' : 'பதிவேற்று';
+}
+
+function doUpload() {
+  var ready = U.rows.filter(function (r) { return r.full && !r.done; });
+  if (!ready.length) return;
+  var btn = $('upBtn');
+  btn.dataset.busy = '1'; updateUpBtn();
+  $('upErr').textContent = '';
+  var prog = $('prog'); prog.classList.remove('hide');
+  var bar = prog.querySelector('i');
+  var occ = currentOccasion(), date = $('upDate').value || todayISO();
+  var done = 0, failed = 0, idx = 0;
+
+  function next() {
+    if (idx >= ready.length) return Promise.resolve();
+    var row = ready[idx++];
+    var name = (row.name || '').trim() || (occ + ' ' + idx);
+    var st = row.el.querySelector('.st');
+    st.textContent = 'பதிவேற்றப்படுகிறது…'; st.className = 'st';
+    return api('upload', { name: name, occasion: occ, date: date, mime: row.mime, full: row.full, thumb: row.thumb })
+      .then(function (r) {
+        if (r.ok) {
+          row.done = true; done++;
+          st.textContent = '✓ சேமிக்கப்பட்டது'; st.className = 'st ok';
+          delete S.thumb[r.id];
+        } else {
+          failed++;
+          st.textContent = '✕ தோல்வி' + (r.error === 'TOO_BIG' ? ' (பெரிய கோப்பு)' : '');
+          st.className = 'st bad';
+        }
+      }).catch(function () {
+        failed++;
+        st.textContent = '✕ இணைப்புத் தோல்வி'; st.className = 'st bad';
+      }).then(function () {
+        bar.style.width = Math.round(((done + failed) / ready.length) * 100) + '%';
+        return next();
+      });
+  }
+
+  // two at a time keeps it quick without hammering the phone's uplink
+  Promise.all([next(), next()]).then(function () {
+    btn.dataset.busy = '0'; updateUpBtn();
+    if (done) {
+      toast('✓ ' + done + ' போட்டோ சேர்க்கப்பட்டது');
+      buzz([20, 40, 20]);
+      U.rows = U.rows.filter(function (r) { return !r.done; });
+      $('rows').innerHTML = '';
+      U.rows.forEach(function (r) { if (r.el) $('rows').appendChild(r.el); });
+      updateUpBtn();
+      loadGallery();
+      setTimeout(function () { if (!failed) closeUpload(); }, 700);
+    }
+    if (failed) $('upErr').textContent = failed + ' போட்டோ ஏறவில்லை. மீண்டும் முயலவும்.';
+    setTimeout(function () { prog.classList.add('hide'); bar.style.width = '0'; }, 1200);
+  });
+}
+
+/* ================= viewer ================= */
+function openViewer(id) {
+  var i = -1;
+  for (var k = 0; k < S.photos.length; k++) if (S.photos[k].id === id) { i = k; break; }
+  if (i < 0) return;
+  buzz(10);
+  var tr = $('track');
+  tr.innerHTML = '';
+  S.photos.forEach(function (p, n) {
+    var d = document.createElement('div');
+    d.className = 'slide';
+    d.setAttribute('data-i', n);
+    tr.appendChild(d);
+  });
+  $('viewer').classList.remove('hide');
+  document.body.style.overflow = 'hidden';
+  goTo(i, true);
+  tr.addEventListener('scroll', onScroll, { passive: true });
+}
+
+function onScroll() {
+  var tr = $('track');
+  var i = Math.round(tr.scrollLeft / tr.clientWidth);
+  if (i !== S.viewIdx) goTo(i, false);
+}
+
+function goTo(i, jump) {
+  if (i < 0 || i >= S.photos.length) return;
+  S.viewIdx = i;
+  var tr = $('track');
+  var slide = tr.querySelector('.slide[data-i="' + i + '"]');
+  if (jump && slide) tr.scrollLeft = slide.offsetLeft;
+  var p = S.photos[i];
+  $('vName').textContent = p.n;
+  $('vDate').textContent = tamilDate(p.d) + (p.o ? ' · ' + p.o : '');
+  for (var k = Math.max(0, i - 1); k <= Math.min(S.photos.length - 1, i + 1); k++) {
+    fillSlide(k);
+  }
+}
+
+function fillSlide(k) {
+  var p = S.photos[k];
+  var slide = $('track').querySelector('.slide[data-i="' + k + '"]');
+  if (!slide) return;
+  if (S.full[p.id]) {
+    if (!slide.querySelector('img')) {
+      var im = document.createElement('img');
+      im.src = S.full[p.id]; im.alt = p.n;
+      slide.appendChild(im);
+    }
+    return;
+  }
+  if (slide.dataset.loading) return;
+  slide.dataset.loading = '1';
+  slide.innerHTML = '<div class="skel" style="width:70%;height:60%;border-radius:12px"></div>';
+  api('photo', { id: p.id }).then(function (r) {
+    delete slide.dataset.loading;
+    if (!r.ok || !r.data) { slide.innerHTML = '<div style="color:#9aa3b2">ஏற்ற முடியவில்லை</div>'; return; }
+    S.full[p.id] = r.data;
+    slide.innerHTML = '';
+    var im = document.createElement('img');
+    im.src = r.data; im.alt = p.n;
+    slide.appendChild(im);
+  }).catch(function () {
+    delete slide.dataset.loading;
+    slide.innerHTML = '<div style="color:#9aa3b2">இணைப்பு இல்லை</div>';
+  });
+}
+
+function closeViewer() {
+  $('viewer').classList.add('hide');
+  $('track').innerHTML = '';
+  document.body.style.overflow = '';
+  S.viewIdx = -1;
+}
+
+function stepViewer(d) {
+  buzz(10);
+  var i = S.viewIdx + d;
+  if (i < 0 || i >= S.photos.length) return;
+  var slide = $('track').querySelector('.slide[data-i="' + i + '"]');
+  if (slide) $('track').scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
+  goTo(i, false);
+}
+
+function shareCurrent() {
+  var p = S.photos[S.viewIdx];
+  if (!p) return;
+  buzz(12);
+  var data = S.full[p.id];
+  if (!data) { toast('போட்டோ இன்னும் ஏறவில்லை'); return; }
+  fetch(data).then(function (r) { return r.blob(); }).then(function (blob) {
+    var file = new File([blob], (p.n || 'photo') + '.jpg', { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      return navigator.share({ files: [file], title: p.n });
+    }
+    var a = document.createElement('a');
+    a.href = data; a.download = (p.n || 'photo') + '.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('போட்டோ பதிவிறக்கப்பட்டது');
+  }).catch(function () {});
+}
+
+/* ================= wire up ================= */
+$('gateBtn').addEventListener('click', doUnlock);
+$('gatePass').addEventListener('keydown', function (e) { if (e.key === 'Enter') doUnlock(); });
+$('setBtn').addEventListener('click', doSetup);
+$('lockBtn').addEventListener('click', lockApp);
+$('addBtn').addEventListener('click', openUpload);
+$('upClose').addEventListener('click', closeUpload);
+$('pickBtn').addEventListener('click', pickPhotos);
+$('fileInput').addEventListener('change', onFiles);
+$('upBtn').addEventListener('click', doUpload);
+$('vClose').addEventListener('click', closeViewer);
+$('vPrev').addEventListener('click', function () { stepViewer(-1); });
+$('vNext').addEventListener('click', function () { stepViewer(1); });
+$('vShare').addEventListener('click', shareCurrent);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('viewer').classList.contains('hide')) closeViewer(); });
+
+boot();
+
+</script>
+</body>
+</html>
